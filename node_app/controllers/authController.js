@@ -20,13 +20,15 @@ export async function loginPost(req, res) {
     });
   }
 
-  console.log("Logged in user role:", user.user_role);   // <-- add this
+  req.session.regenerate((err) => {
+    if (err) return res.status(500).send("Session error");
 
-  req.session.userId = user.id;
-  req.session.email = user.email;
-  req.session.role = user.user_role;
+    req.session.userId = user.id;
+    req.session.email = user.email;
+    req.session.role = user.user_role;
 
-  res.redirect("/");
+    res.redirect("/");
+  });
 }
 
 export function registerPage(req, res) {
@@ -76,7 +78,12 @@ export async function registerPost(req, res) {
 }
 
 export function logout(req, res) {
-  req.session.destroy(() => {
+  req.session.destroy((err) => {
+    if (err) {
+      console.error("session destroy failed", err);
+      return res.status(500).send("Logout failed");
+    }
+    res.clearCookie("sid"); // use the actual cookie name if you changed it
     res.redirect("/");
   });
 }

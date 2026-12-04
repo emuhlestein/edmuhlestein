@@ -38,7 +38,6 @@ document.querySelectorAll('.toggle-password').forEach(button => {
   const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   let year, month;
   let yearMode = false;
-  let currentYear = new Date().getFullYear();
 
   function load() {
     const saved = localStorage.getItem("calendar-colors");
@@ -104,29 +103,38 @@ document.querySelectorAll('.toggle-password').forEach(button => {
     }
   }
 
-  document.getElementById("prev").onclick = () => {
+  document.getElementById("prev").onclick = async () => {
     month--;
     if (month < 0) { month = 11; year--; }
     render();
   };
-  document.getElementById("next").onclick = () => {
+  document.getElementById("next").onclick = async () => {
     month++;
-    if (month > 11) { month = 0; year++; }
-    render();
-  };
-  document.getElementById("clear").onclick = () => {
-    localStorage.removeItem("calendar-colors");
+    if (month > 11) {
+      month = 0;
+      year++;
+      const res = await fetch(`/admin/calendar/year/${year}`, { credentials: "same-origin" });
+      if (res.ok) {
+        const rows = await res.json();
+        // merge into your local data store so render() can use it
+        const data = load();
+        for (const r of rows) data[r.day] = r.color;
+        save(data);
+      }
+    }
     render();
   };
   document.getElementById("year-btn").addEventListener("click", async () => {
     yearMode = !yearMode;
+    const btn = document.getElementById("year-btn");
+    btn.textContent = yearMode ? "Month View" : "Year View";
     const yearView = document.getElementById("year-view");
     const monthView = document.getElementById("month-view"); // your existing calendar
 
     if (yearMode) {
       monthView.style.display = "none";
       yearView.style.display = "block";
-      await renderYear(currentYear);
+      await renderYear(year);
     } else {
       yearView.style.display = "none";
       monthView.style.display = "block";
@@ -139,41 +147,18 @@ document.querySelectorAll('.toggle-password').forEach(button => {
   render();
 })();
 
-async function showYear(year) {
-  const res = await fetch(`/admin/calendar/year/${year}`);
-  const days = await res.json();
-  const map = Object.fromEntries(days.map(d => [d.day, d.color]));
-
-  const container = document.getElementById("year-view");
-  container.innerHTML = "";
-
-  for (let m = 0; m < 12; m++) {
-    const monthEl = document.createElement("div");
-    monthEl.className = "year-month";
-
-    const title = document.createElement("div");
-    title.textContent = new Date(year, m).toLocaleString(undefined, { month: "short" });
-    monthEl.appendChild(title);
-
-    const daysInMonth = new Date(year, m + 1, 0).getDate();
-    for (let d = 1; d <= daysInMonth; d++) {
-      const key = `${year}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      const cell = document.createElement("div");
-      cell.className = "year-day";
-      cell.textContent = d;
-      if (map[key]) cell.style.background = map[key];
-      monthEl.appendChild(cell);
-    }
-    container.appendChild(monthEl);
-  }
-
-  document.getElementById("month-view").hidden = true;
-  container.hidden = false;
-}
-
 async function renderYear(year) {
-  const res = await fetch(`/admin/calendar/year/${year}`);
+  const res = await fetch(`/admin/calendar/year/${year}`, {
+    credentials: "same-origin"
+  });
+
+  if (!res.ok) {
+    // optional: fall back or show a message
+    console.error("year fetch failed", await res.text());
+    return;
+  }
   const colors = await res.json();
+  console.log("year response:", colors);
   const colorMap = Object.fromEntries(colors.map(r => [r.day, r.color]));
 
   const yearView = document.getElementById("year-view");
