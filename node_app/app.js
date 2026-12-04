@@ -23,11 +23,17 @@ nunjucks.configure("views", {
   noCache: !isProduction,
 });
 
+const secret = settings.secretKey;
+if (isProduction && !secret) {
+  throw new Error("SESSION_SECRET (or settings.secretKey) must be set in production");
+}
+
 // Middleware
 app.set("trust proxy", 1);   // trust the first proxy (nginx)
 
 app.use(session({
-  secret: settings.secretKey || "dev-secret-change-me",
+  name: "sid",
+  secret: secret || (isProduction ? "" : "dev-secret-change-me"),
   resave: false,
   saveUninitialized: false,
   cookie: {
