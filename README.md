@@ -69,7 +69,12 @@ docker --context default compose -f docker-compose.dev.yml ps
 ### Up dev VM with build
 docker --context remote-prod compose -f docker-compose.dev.yml --env-file .env.dev up -d --build
 
-
+### Run Redis inside container
+docker compose -f docker-compose.dev.yml exec redis redis-cli   
+**Commands**  
+- ping
+- keys *
+- keys sess:*
 
 
 **Down Dev VM**
