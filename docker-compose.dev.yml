@@ -94,6 +94,19 @@ services:
     networks:
       - ednet
 
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"          # optional in prod; useful for local debugging
+    volumes:
+      - redis_data:/data
+    networks:
+      - ednet
+    restart: unless-stopped
+    # Optional: persist and set a password later if you want
+    # command: redis-server --appendonly yes
+
   cli:
     build:
       context: .
@@ -119,6 +132,7 @@ volumes:
   pgadmin-data:
   game_modules:
   node_app_modules:
+  redis_data:
 
 networks:
   ednet:

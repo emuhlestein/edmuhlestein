@@ -14,4 +14,7 @@ export const settings = {
   algorithm: process.env.ALGORITHM || "HS256",
   accessTokenExpireMinutes: Number(process.env.ACCESS_TOKEN_EXPIRE_MINUTES) || 15,
   refreshTokenExpireDays: Number(process.env.REFRESH_TOKEN_EXPIRE_DAYS) || 5,
+
+  // Redis
+  redisUrl: required("REDIS_URL"),
 };

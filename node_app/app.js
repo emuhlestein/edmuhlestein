@@ -1,6 +1,8 @@
 import express from "express";
 import session from "express-session";
 import nunjucks from "nunjucks";
+import { RedisStore } from "connect-redis";
+import { createClient } from "redis";
 import { settings } from "./settings.js";
 import { indexRouter } from "./routes/index.js";
 import { healthRouter } from "./routes/health.js";
@@ -28,12 +30,22 @@ if (isProduction && !secret) {
   throw new Error("SESSION_SECRET (or settings.secretKey) must be set in production");
 }
 
+const redisClient = createClient({
+  url: settings.redisUrl
+});
+
+redisClient.connect().catch((err) => {
+  console.error("Redis connection failed:", err);
+  process.exit(1);   // fail fast if Redis is requiredr
+});
+
 // Middleware
 app.set("trust proxy", 1);   // trust the first proxy (nginx)
 
 app.use(session({
   name: "sid",
-  secret: secret || (isProduction ? "" : "dev-secret-change-me"),
+  store: new RedisStore({ client: redisClient }),  // uses the client
+  secret,
   resave: false,
   saveUninitialized: false,
   cookie: {
