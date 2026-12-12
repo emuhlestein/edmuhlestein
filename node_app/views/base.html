@@ -26,6 +26,13 @@
             {% if role == "admin" %}
               <li><a href="/admin">Admin</a></li>
             {% endif %}
+            <div class="dropdown">
+              <button class="dropbtn">Tools</button>
+              <div class="dropdown-content">
+                <a href="/tools/progress">Progress Tracker</a>
+                <!-- other tools later -->
+              </div>
+            </div>
             <li><a href="/project">Project</a></li>
             <li><a href="/study">Study</a></li>
             <li><a href="/settings">Settings</a></li>
