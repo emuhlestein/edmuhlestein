@@ -58,7 +58,7 @@ app.use(session({
 app.use(express.json());                          // parses JSON bodies
 app.use(express.urlencoded({ extended: true }));  // parses form bodies
 app.set("view engine", "html"); // don't need to include .html when calling res.render(). html is the expect extension
-app.use("/static", express.static("static"));
+app.use(express.static("public"));
 
 // Routes
 app.use("/", indexRouter);
