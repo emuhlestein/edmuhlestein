@@ -93,6 +93,15 @@ async function dumpUsers() {
   });
 }
 
+async function showTables() {
+  await withDb(async (client) => {
+    const { rows } = await client.query(
+      "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name"
+    );
+    console.table(rows);
+  });
+}
+
 async function countUsers() {
   await withDb(async (client) => {
     const { rows } = await client.query("SELECT count(*)::int AS n FROM users");
@@ -105,6 +114,7 @@ const commands = {
   "seed-data": seedData,
   "dump-users": dumpUsers,
   "count-users": countUsers,
+  "show-tables": showTables,
 };
 
 function printHelp() {

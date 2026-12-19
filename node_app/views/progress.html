@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="/css/progress-home.css">
+
+<div class="progress-page">
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% endif %}
+  <h1>Progress Trackers</h1>
+
+  <ul class="tracker-list">
+    {% for t in trackers %}
+      <li><a href="/tools/progress/{{ t.id }}">{{ t.name }}</a></li>
+    {% endfor %}
+  </ul>
+
+  <h2>Create new tracker</h2>
+  <form id="create-form" method="post" action="/tools/progress">
+    <div class="field">
+      <label for="name">Name</label>
+      <input type="text" name="name" required>
+    </div>
+
+    <label class="color-row">
+      <input type="text" name="color1_label" value="Excellent">
+      <span class="swatch" style="background:#27ae60" title="#e74c3c"></span>
+    </label>
+
+    <label class="color-row">
+      <input type="text" name="color2_label" value="Good">
+      <span class="swatch" style="background:#f1c40f" title="#e67e22"></span>
+    </label>
+
+    <label class="color-row">
+      <input type="text" name="color3_label" value="Poor">
+      <span class="swatch" style="background:#e67e22" title="#f1c40f"></span>
+    </label>
+
+    <label class="color-row">
+      <input type="text" name="color4_label" value="Failure">
+      <span class="swatch" style="background:#e74c3c" title="#2ecc71"></span>
+    </label>
+
+    <button type="submit">Create</button>
+  </form>
+</div>
+
+<script src="/js/progress-home.js"></script>
+{% endblock %}

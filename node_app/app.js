@@ -14,6 +14,7 @@ import { gameRouter } from "./routes/game.js";
 import { authRouter } from "./routes/auth.js";
 import { settingsRouter } from "./routes/settings.js";
 import { adminRouter } from "./routes/admin.js";
+import { progressRouter } from "./routes/progress.js";
 
 const app = express();
 const port = Number(process.env.PORT || 8000);
@@ -57,7 +58,7 @@ app.use(session({
 app.use(express.json());                          // parses JSON bodies
 app.use(express.urlencoded({ extended: true }));  // parses form bodies
 app.set("view engine", "html"); // don't need to include .html when calling res.render(). html is the expect extension
-app.use("/static", express.static("static"));
+app.use(express.static("public"));
 
 // Routes
 app.use("/", indexRouter);
@@ -70,6 +71,7 @@ app.use("/game", gameRouter);
 app.use("/auth", authRouter);
 app.use("/settings", settingsRouter);
 app.use("/admin", adminRouter);
+app.use("/tools/progress", progressRouter);
 
 app.listen(port, "0.0.0.0", () => {
   console.log(`listening on ${port}`);

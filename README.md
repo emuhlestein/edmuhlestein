@@ -30,6 +30,12 @@ docker compose -f docker-compose.prod.yml down --profile prod --remove-orphans
 
 docker compose -f docker-compose.prod.yml run --rm certbot certonly --webroot -w /var/www/certbot -d example.com
 
+## CLI
+### When a new command is added to CLI, must rebuild service
+```
+docker compose -f docker-compose.dev.yml --env-file .env.dev build cli
+```
+
 ### To show all CLI commands
 docker --context default compose -f docker-compose.dev.yml  --env-file .env.dev run --rm cli
 
@@ -93,7 +99,7 @@ docker compose -f docker-compose.dev.yml exec redis redis-cli
 **Down Prod VM**
 	docker --context remote-prod compose -f docker-compose.prod.yml  --env-file .env.prod down --remove-orphans
 
-### To run a sql script on postgres
+### To run a sql script on postgres. Must run in bash.
 docker --context default compose -f docker-compose.dev.yml exec -T postgres psql -U postgres -d appdb -f - < node_app/sql/1.1.sql
 
 ** Network **
