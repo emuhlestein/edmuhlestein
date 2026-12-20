@@ -10,8 +10,6 @@ export function loginPage(req, res) {
 export async function loginPost(req, res) {
   const { username, password } = req.body;
 
-  console.log("loginPost reached", req.body);
-
   const user = await authenticateUser(username, password);
   if (!user) {
     return res.status(401).render("login", {
@@ -70,11 +68,16 @@ export async function registerPost(req, res) {
     });
   }
 
-  req.session.userId = user.id;
-  req.session.email = user.email;
-  req.session.role = user.role;
+  // New session ID after registration, same as login, to prevent session fixation.
+  req.session.regenerate((err) => {
+    if (err) return res.status(500).send("Session error");
 
-  res.redirect("/");
+    req.session.userId = user.id;
+    req.session.email = user.email;
+    req.session.role = user.user_role;
+
+    res.redirect("/");
+  });
 }
 
 export function logout(req, res) {

@@ -103,10 +103,8 @@ docker compose -f docker-compose.dev.yml exec redis redis-cli
 docker --context default compose -f docker-compose.dev.yml exec -T postgres psql -U postgres -d appdb -f - < node_app/sql/1.1.sql
 
 ** Network **
-Remote context for VM: ssh://ed@192.168.1.19
-To access VM: ssh ed@192.168.1.19
-
-WSL2 Unbuntu is running on a different IP from my laptop.
+The `remote-prod` Docker context points at the deployment VM over SSH. Create it locally with
+`docker context create remote-prod --docker "host=ssh://<user>@<vm-host>"`.
 
 
 ### Cookie

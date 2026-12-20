@@ -3,6 +3,7 @@ import path from "node:path";
 import pg from "pg";
 import bcrypt from "bcryptjs";
 import readline from "readline";
+import crypto from "node:crypto";
 
 const { Client } = pg;
 
@@ -65,19 +66,29 @@ async function resetDb() {
 
 async function seedData() {
   await withDb(async (client) => {
+    const email = process.env.ADMIN_EMAIL || "admin@example.com";
     const { rows } = await client.query(
       "SELECT id FROM users WHERE email = $1",
-      ["admin@example.com"]
+      [email]
     );
 
     if (rows.length === 0) {
-      const hashedPassword = await bcrypt.hash("adminUser", 10);
+      // Take the password from the environment; otherwise generate a random one
+      // and show it once. Never hardcode it.
+      const fromEnv = Boolean(process.env.ADMIN_PASSWORD);
+      const password = process.env.ADMIN_PASSWORD || crypto.randomBytes(18).toString("base64url");
+      const hashedPassword = await bcrypt.hash(password, 10);
       await client.query(
         `INSERT INTO users (email, hashed_password, user_role)
          VALUES ($1, $2, $3)`,
-        ["admin@example.com", hashedPassword, "admin"]
+        [email, hashedPassword, "admin"]
       );
-      console.log("👤 Admin user created: admin@example.com / adminUser");
+      if (fromEnv) {
+        console.log(`👤 Admin user created: ${email} (password from ADMIN_PASSWORD)`);
+      } else {
+        console.log(`👤 Admin user created: ${email}`);
+        console.log(`   Generated password (shown once, change it after first login): ${password}`);
+      }
     } else {
       console.log("ℹ️ Admin user already exists.");
     }
