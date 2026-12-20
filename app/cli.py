@@ -1,6 +1,7 @@
 from typing import Optional
 import typer
 import os
+import secrets
 from passlib.context import CryptContext
 from sqlalchemy import text, select
 from sqlalchemy import create_engine
@@ -89,19 +90,27 @@ def reset_db():
 def seed_data():
     with SessionLocal() as session:
         # Modern 2.0 style
-        stmt = select(User).where(User.email == "admin@example.com")
+        email = os.environ.get("ADMIN_EMAIL", "admin@example.com")
+        stmt = select(User).where(User.email == email)
         admin = session.execute(stmt).scalars().one_or_none()
 
         if not admin:
-            hashed_password = pwd_context.hash("admin123")
+            # Password from the environment, or a random one shown once. Never hardcoded.
+            from_env = bool(os.environ.get("ADMIN_PASSWORD"))
+            password = os.environ.get("ADMIN_PASSWORD") or secrets.token_urlsafe(18)
+            hashed_password = pwd_context.hash(password)
             new_admin = User(
-                email="admin@example.com",
+                email=email,
                 hashed_password=hashed_password,
                 user_role="admin",
             )
             session.add(new_admin)
             session.commit()
-            typer.echo("👤 Admin user created: admin@example.com / admin123")
+            if from_env:
+                typer.echo(f"👤 Admin user created: {email} (password from ADMIN_PASSWORD)")
+            else:
+                typer.echo(f"👤 Admin user created: {email}")
+                typer.echo(f"   Generated password (shown once, change it after first login): {password}")
         else:
             typer.echo("ℹ️ Admin user already exists.")
     

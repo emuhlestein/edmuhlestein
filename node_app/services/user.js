@@ -24,7 +24,7 @@ export async function createUser({ email, password, full_name }) {
   const result = await pool.query(
     `INSERT INTO users (email, hashed_password, full_name, user_role)
      VALUES ($1, $2, $3, 'user')
-     RETURNING id, email, full_name`,
+     RETURNING id, email, full_name, user_role`,
     [email, hashedPassword, full_name]
   );
 

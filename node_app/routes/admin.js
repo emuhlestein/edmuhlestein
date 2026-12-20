@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { showAdmin } from "../controllers/adminController.js";
-import { pool } from "../db.js";
+import { requireAdmin } from "../middleware/requireAdmin.js";
 
 export const adminRouter = Router();
 
-adminRouter.get("/", showAdmin);
+adminRouter.get("/", requireAdmin, showAdmin);
