@@ -73,6 +73,13 @@ app.use("/settings", settingsRouter);
 app.use("/admin", adminRouter);
 app.use("/tools/progress", progressRouter);
 
+// Must come last. Logs the error and answers 500 instead of leaking details.
+app.use((err, req, res, next) => {
+  console.error(err);
+  if (res.headersSent) return next(err);
+  res.status(err.status || 500).send(err.status && err.status < 500 ? "Bad request" : "Server error");
+});
+
 app.listen(port, "0.0.0.0", () => {
   console.log(`listening on ${port}`);
 });

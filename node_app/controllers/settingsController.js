@@ -19,44 +19,44 @@ export async function showPasswordForm(req, res) {
 
 export async function changePassword(req, res) {
   const userId = req.session.userId;   // change to the key you actually store
-  if (!userId) return res.redirect("/login");
+  if (!userId) return res.redirect("/auth/login");
 
   const { currentPassword, newPassword, confirmPassword } = req.body;
 
   if (!currentPassword || !newPassword || !confirmPassword) {
-    return res.redirect("/settings?error=All fields are required");
+    return res.redirect("/settings/password?error=All fields are required");
   }
 
   if (newPassword !== confirmPassword) {
-    return res.redirect("/settings?error=New passwords do not match");
+    return res.redirect("/settings/password?error=New passwords do not match");
   }
 
   if (newPassword.length < 8) {
-    return res.redirect("/settings?error=Password must be at least 8 characters");
+    return res.redirect("/settings/password?error=Password must be at least 8 characters");
   }
 
   try {
     const { rows } = await pool.query(
-      "SELECT password FROM users WHERE id = $1",
+      "SELECT hashed_password FROM users WHERE id = $1",
       [userId]
     );
 
-    if (rows.length === 0) return res.redirect("/login");
+    if (rows.length === 0) return res.redirect("/auth/login");
 
-    const match = await bcrypt.compare(currentPassword, rows[0].password);
+    const match = await bcrypt.compare(currentPassword, rows[0].hashed_password);
     if (!match) {
-      return res.redirect("/settings?error=Current password is incorrect");
+      return res.redirect("/settings/password?error=Current password is incorrect");
     }
 
     const hash = await bcrypt.hash(newPassword, 10);
     await pool.query(
-      "UPDATE users SET password = $1 WHERE id = $2",
+      "UPDATE users SET hashed_password = $1, updated_at = NOW() WHERE id = $2",
       [hash, userId]
     );
 
     return res.redirect("/settings/password?message=Password updated");
   } catch (err) {
     console.error(err);
-    return res.redirect("/settings/password?error=...");
+    return res.redirect("/settings/password?error=Could not update password. Please try again.");
   }
 }
