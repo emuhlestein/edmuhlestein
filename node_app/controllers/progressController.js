@@ -1,6 +1,14 @@
 import { pool } from "../db.js";
 import { isLoggedIn } from "../utils/auth.js";
 
+const MAX_ID = 2147483647; // Postgres INTEGER
+
+// Returns the id as a number, or null if it can't be a tracker id.
+function parseId(value) {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 && id <= MAX_ID ? id : null;
+}
+
 export async function showProgress(req, res) {
   res.render("progress.html", {
     title: "Progress",
@@ -42,7 +50,8 @@ export async function createTracker(req, res) {
 
 export async function showTracker(req, res) {
   const userId = req.session.userId;
-  const id = Number(req.params.id);
+  const id = parseId(req.params.id);
+  if (!id) return res.status(404).send("Not found");
 
   const current = await pool.query(
     `SELECT id, name, color1_label, color2_label, color3_label, color4_label
@@ -72,8 +81,12 @@ export async function getYearData(req, res) {
   const userId = req.session.userId;
   if (!userId) return res.status(401).json({ error: "not logged in" });
 
-  const trackerId = Number(req.params.id);
+  const trackerId = parseId(req.params.id);
+  if (!trackerId) return res.status(404).json({ error: "not found" });
   const year = Number(req.params.year);
+  if (!Number.isInteger(year) || year < 1000 || year > 9998) {
+    return res.status(400).json({ error: "invalid year" });
+  }
 
   const { rows } = await pool.query(
     `SELECT to_char(day, 'YYYY-MM-DD') AS day, color
@@ -90,7 +103,8 @@ export async function saveColor(req, res) {
   const userId = req.session.userId;
   if (!userId) return res.status(401).json({ error: "not logged in" });
 
-  const trackerId = Number(req.params.id);
+  const trackerId = parseId(req.params.id);
+  if (!trackerId) return res.status(404).json({ error: "not found" });
   const { day, color } = req.body;
 
   await pool.query(

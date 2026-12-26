@@ -23,14 +23,14 @@ up-prod:
 
 # --- prod pinned to an engine ---
 up-prod-local:
-	docker --context default compose -f docker-compose.prod.yml  up -d --build
+	docker --context default compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 
 down-prod-local:
-	docker --context default compose -f docker-compose.prod.yml  down --remove-orphans
+	docker --context default compose -f docker-compose.prod.yml --env-file .env.prod down --remove-orphans
 
 up-prod-remote:
-	docker --context remote-prod compose -f docker-compose.prod.yml  up -d --build
+	docker --context remote-prod compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 
 down-prod-remote:
-	docker --context remote-prod compose -f docker-compose.prod.yml  down --remove-orphans
+	docker --context remote-prod compose -f docker-compose.prod.yml --env-file .env.prod down --remove-orphans
 

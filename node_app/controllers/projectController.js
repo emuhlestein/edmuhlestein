@@ -10,7 +10,7 @@ export function showProject(req, res) {
 
 export async function createTracker(req, res) {
   if (!req.session.userId) {
-    return res.status(401).redirect("/login");
+    return res.status(401).redirect("/auth/login");
   }
 
   const { name, color_id1, color_id2, color_id3, color_id4 } = req.body;

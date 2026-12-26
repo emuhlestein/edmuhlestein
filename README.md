@@ -102,6 +102,8 @@ docker compose -f docker-compose.dev.yml exec redis redis-cli
 ### To run a sql script on postgres. Must run in bash.
 docker --context default compose -f docker-compose.dev.yml exec -T postgres psql -U postgres -d appdb -f - < node_app/sql/1.1.sql
 
+`1.1.sql` drops and recreates the progress tracker tables. On a database with data to keep, run `1.2.sql` instead: it only adds what is missing.
+
 ** Network **
 The `remote-prod` Docker context points at the deployment VM over SSH. Create it locally with
 `docker context create remote-prod --docker "host=ssh://<user>@<vm-host>"`.

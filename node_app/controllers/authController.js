@@ -10,7 +10,9 @@ export function loginPage(req, res) {
 export async function loginPost(req, res) {
   const { username, password } = req.body;
 
-  const user = await authenticateUser(username, password);
+  // A missing or malformed field counts as a failed login; bcrypt throws on non-strings.
+  const validInput = typeof username === "string" && typeof password === "string";
+  const user = validInput ? await authenticateUser(username, password) : null;
   if (!user) {
     return res.status(401).render("login", {
       error: "Incorrect email or password. Please try again.",
